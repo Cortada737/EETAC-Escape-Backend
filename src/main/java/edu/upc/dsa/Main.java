@@ -23,14 +23,12 @@ public class Main {
         rc.register(io.swagger.jaxrs.listing.SwaggerSerializers.class);
 
         BeanConfig beanConfig = new BeanConfig();
-        beanConfig.setHost("dsa1.upc.edu");
         beanConfig.setBasePath("/dsaApp");
         beanConfig.setDescription("API REST d'EETAC Escape");
         beanConfig.setResourcePackage("edu.upc.dsa.services");
         beanConfig.setTitle("EETAC Escape API");
         beanConfig.setVersion("1.0.0");
         beanConfig.setScan(true);
-        beanConfig.setSchemes(new String[]{"https"});
 
         return GrizzlyHttpServerFactory.createHttpServer(URI.create(BASE_URI), rc);
     }
