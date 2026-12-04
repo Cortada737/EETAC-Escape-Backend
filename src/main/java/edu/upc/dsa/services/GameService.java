@@ -54,6 +54,21 @@ public class GameService {
         return Response.status(201).entity(game).build();
     }
 
+    @GET
+    @Path("/{id}")
+    @ApiOperation(value = "Obtenir una partida", notes = "Cerca una partida pel seu id")
+    @ApiResponses({
+            @ApiResponse(code = 200, message = "Partida trobada"),
+            @ApiResponse(code = 404, message = "Partida no trobada")
+    })
+    public Response getGame(@PathParam("id") String id) {
+        GameSession game = this.gm.getGameSession(id);
+        if (game == null) {
+            return Response.status(404).entity("{\"error\":\"Partida no trobada\"}").build();
+        }
+        return Response.ok(game).build();
+    }
+
     @PATCH
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
