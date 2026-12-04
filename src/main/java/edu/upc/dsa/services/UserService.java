@@ -21,6 +21,8 @@ import javax.ws.rs.core.Response;
 @Path("/users")
 @Produces(MediaType.APPLICATION_JSON)
 public class UserService {
+    private static final String EMAIL_PATTERN = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+
     private GameManager gm;
 
     public UserService() {
@@ -33,17 +35,25 @@ public class UserService {
     @ApiResponses({
             @ApiResponse(code = 201, message = "Usuari creat"),
             @ApiResponse(code = 400, message = "Dades incorrectes"),
-            @ApiResponse(code = 409, message = "El nom d'usuari ja existeix")
+            @ApiResponse(code = 409, message = "El nom d'usuari o el correu ja existeixen")
     })
     public Response addUser(User user) {
         if (user == null || user.getUsername() == null || user.getUsername().equals("")
                 || user.getPassword() == null || user.getPassword().equals("")) {
             return Response.status(400).entity("{\"error\":\"Dades incorrectes\"}").build();
         }
+        String email = user.getEmail() == null ? null : user.getEmail().trim().toLowerCase();
+        if (email == null || !email.matches(EMAIL_PATTERN)) {
+            return Response.status(400).entity("{\"error\":\"Email invalid\"}").build();
+        }
         if (this.gm.getUserByUsername(user.getUsername()) != null) {
             return Response.status(409).entity("{\"error\":\"Nom d'usuari repetit\"}").build();
         }
-        User created = this.gm.addUser(user.getUsername(), user.getPassword(), user.getEmail());
+        if (this.gm.getUserByEmail(email) != null) {
+            return Response.status(409).entity("{\"error\":\"Email repetit\"}").build();
+        }
+        user.setEmail(email);
+        User created = this.gm.addUser(user.getUsername(), user.getPassword(), email);
         return Response.status(201).entity(created).build();
     }
 

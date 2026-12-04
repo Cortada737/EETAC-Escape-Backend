@@ -40,12 +40,18 @@ public class GameManagerImpl implements GameManager {
             logger.error("Error a addUser: username o password buits");
             return null;
         }
+        String normalizedEmail = email == null ? null : email.trim().toLowerCase();
         try (Session session = FactorySession.openSession()) {
             if (!session.findAll(User.class, params("username", username)).isEmpty()) {
                 logger.error("Error a addUser: username repetit " + username);
                 return null;
             }
-            User user = new User(username, password, email, 0);
+            if (normalizedEmail != null && !normalizedEmail.equals("")
+                    && !session.findAll(User.class, params("email", normalizedEmail)).isEmpty()) {
+                logger.error("Error a addUser: email repetit " + normalizedEmail);
+                return null;
+            }
+            User user = new User(username, password, normalizedEmail, 0);
             session.save(user);
             logger.info("Sortint de addUser amb id " + user.getId());
             return user;
@@ -74,6 +80,17 @@ public class GameManagerImpl implements GameManager {
         logger.info("Entrant a getUserByUsername amb username " + username);
         try (Session session = FactorySession.openSession()) {
             List<User> users = session.findAll(User.class, params("username", username));
+            return users.isEmpty() ? null : users.get(0);
+        }
+    }
+
+    public User getUserByEmail(String email) {
+        logger.info("Entrant a getUserByEmail amb email " + email);
+        if (email == null || email.equals("")) {
+            return null;
+        }
+        try (Session session = FactorySession.openSession()) {
+            List<User> users = session.findAll(User.class, params("email", email.trim().toLowerCase()));
             return users.isEmpty() ? null : users.get(0);
         }
     }
