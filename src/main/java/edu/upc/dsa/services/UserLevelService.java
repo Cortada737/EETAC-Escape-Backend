@@ -32,7 +32,7 @@ public class UserLevelService {
     @ApiOperation(value = "Inicialitzar un nivell", notes = "Actualitza el nivell actual de l'usuari")
     @ApiResponses({
             @ApiResponse(code = 200, message = "Nivell actualitzat"),
-            @ApiResponse(code = 403, message = "Falten fragments"),
+            @ApiResponse(code = 403, message = "Calen exactament 5 fragments"),
             @ApiResponse(code = 404, message = "Usuari o nivell no trobat")
     })
     public Response updateLevel(@PathParam("id") String id, LevelRequest request) {
@@ -44,7 +44,7 @@ public class UserLevelService {
         }
         User user = this.gm.updateUserLevel(id, request.getOrdre());
         if (user == null) {
-            return Response.status(403).entity("{\"error\":\"Falten fragments per al nivell 6\"}").build();
+            return Response.status(403).entity("{\"error\":\"Calen exactament 5 fragments per al nivell 6\"}").build();
         }
         return Response.ok(user).build();
     }

@@ -10,6 +10,7 @@ import edu.upc.dsa.models.Level;
 import edu.upc.dsa.models.User;
 import org.apache.log4j.Logger;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -245,16 +246,21 @@ public class GameManagerImpl implements GameManager {
                 return null;
             }
             if (ordre == 6) {
-                int fragments = 0;
+                List<InventoryItem> fragments = new ArrayList<InventoryItem>();
+                int totalFragments = 0;
                 for (InventoryItem inventoryItem : session.findAll(InventoryItem.class, params("userId", userId))) {
                     Item item = session.get(Item.class, inventoryItem.getItemId());
-                    if (item != null && item.getTipus().equals("FRAGMENT") && inventoryItem.getQuantitat() > 0) {
-                        fragments++;
+                    if (item != null && "FRAGMENT".equals(item.getTipus()) && inventoryItem.getQuantitat() > 0) {
+                        fragments.add(inventoryItem);
+                        totalFragments += inventoryItem.getQuantitat();
                     }
                 }
-                if (fragments < 5) {
-                    logger.error("Error a updateUserLevel: falten fragments per al nivell 6");
+                if (fragments.size() != 5 || totalFragments != 5) {
+                    logger.error("Error a updateUserLevel: calen exactament 5 fragments per al nivell 6");
                     return null;
+                }
+                for (InventoryItem fragment : fragments) {
+                    session.delete(fragment);
                 }
             }
             user.setNivellActual(ordre);
@@ -316,9 +322,13 @@ public class GameManagerImpl implements GameManager {
 
     public List<GameSession> getRanking() {
         logger.info("Entrant a getRanking");
-        List<GameSession> result;
+        List<GameSession> result = new ArrayList<GameSession>();
         try (Session session = FactorySession.openSession()) {
-            result = session.findAll(GameSession.class);
+            for (GameSession game : session.findAll(GameSession.class)) {
+                if (game.isCompletat()) {
+                    result.add(game);
+                }
+            }
         }
         result.sort((a, b) -> Integer.compare(b.getPuntuacio(), a.getPuntuacio()));
         return result;

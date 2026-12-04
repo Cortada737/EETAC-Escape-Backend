@@ -177,13 +177,15 @@ public class GameManagerTest {
         this.gm.addInventoryItem(this.user.getId(), "FRAG_CESA", 1);
         this.gm.addInventoryItem(this.user.getId(), "FRAG_INFO", 1);
         this.gm.addInventoryItem(this.user.getId(), "FRAG_ERM", 1);
-        this.gm.addInventoryItem(this.user.getId(), "FRAG_ER", 1);
+        assertNull(this.gm.updateUserLevel(this.user.getId(), 6));
+        assertEquals(1, this.gm.getUser(this.user.getId()).getNivellActual());
 
+        this.gm.addInventoryItem(this.user.getId(), "FRAG_ER", 1);
         User updated = this.gm.updateUserLevel(this.user.getId(), 6);
         assertNotNull(updated);
         assertEquals(6, updated.getNivellActual());
         assertEquals(6, this.gm.getUser(this.user.getId()).getNivellActual());
-        assertEquals(5, this.gm.getInventory(this.user.getId()).size());
+        assertEquals(0, this.gm.getInventory(this.user.getId()).size());
     }
 
     @Test
@@ -203,9 +205,14 @@ public class GameManagerTest {
         assertEquals(2, loaded.getPistesUsades());
         assertEquals(1, this.gm.getGamesByUser(this.user.getId()).size());
 
+        GameSession pending = this.gm.createGameSession(this.user.getId(), "2026-11-25 11:00:00");
+        assertNotNull(pending);
+
         List<GameSession> ranking = this.gm.getRanking();
         boolean found = false;
         for (int i = 0; i < ranking.size(); i++) {
+            assertTrue(ranking.get(i).isCompletat());
+            assertFalse(ranking.get(i).getId().equals(pending.getId()));
             if (i > 0) {
                 assertTrue(ranking.get(i - 1).getPuntuacio() >= ranking.get(i).getPuntuacio());
             }
