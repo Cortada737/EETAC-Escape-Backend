@@ -18,6 +18,8 @@ public interface GameManager {
 
     User getUserByUsername(String username);
 
+    User getUserByEmail(String email);
+
     Item addItem(String id, String nom, String descripcio, int preu, String tipus);
 
     Item getItem(String id);

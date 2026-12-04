@@ -75,6 +75,15 @@ public class GameManagerTest {
         assertEquals(1, created.getNivellActual());
         assertNotNull(this.gm.getUser(created.getId()));
         assertNull(this.gm.addUser(username, "1234", "prova@eetac.upc.edu"));
+        assertNull(this.gm.addUser("prova_email_" + System.nanoTime(), "1234", "prova@eetac.upc.edu"));
+    }
+
+    @Test
+    public void testFindUserByEmail() {
+        User found = this.gm.getUserByEmail(this.user.getEmail());
+        assertNotNull(found);
+        assertEquals(this.user.getId(), found.getId());
+        assertNull(this.gm.getUserByEmail("noexisteix@eetac.upc.edu"));
     }
 
     @Test
