@@ -55,6 +55,4 @@ public interface GameManager {
     List<GameSession> getGamesByUser(String userId);
 
     List<GameSession> getRanking();
-
-    void clear();
 }
